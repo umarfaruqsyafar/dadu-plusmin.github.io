@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      :root {
+        --card-w: 300px;
+        --card-h: 300px;
+        --gap: 20px;
+        --radius: 18px;
+        --cover-color: rgba(0, 0, 0, 0.75);
+        --accent: #6c5ce7;
+        --bg: #eef2ff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        font-family: Inter, ui-sans-serif, system-ui;
+      }
+      body {
+        background: var(--bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 10px;
+      }
+
+      .wrap {
+        width: 100%;
+        max-width: 850px;
+        display: flex;
+        gap: var(--gap);
+        align-items: center;
+        justify-content: center;
+      }
+      .col {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .card {
+        width: var(--card-w);
+        height: var(--card-h);
+        position: relative;
+        border-radius: var(--radius);
+        overflow: hidden;
+        background: #ddd;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .visual {
+        position: relative;
+        flex: 1;
+        background: #111;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      .visual img {
+        width: 70%;
+        height: 70%;
+        object-fit: contain;
+      }
+
+      .cover {
+        position: absolute;
+        inset: 0;
+        margin-top: 0;
+        background: var(--cover-color); /* warna awal */
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 600;
+        padding: 10px;
+        text-align: center;
+
+        transition: margin-top 600ms ease, background-color 600ms ease; /* transisi transparan */
+
+        z-index: 5;
+      }
+
+      .controls {
+        padding: 10px;
+        display: flex;
+        justify-content: center;
+        background: #fff;
+      }
+      .btn {
+        padding: 8px 14px;
+        border: 0;
+        border-radius: 8px;
+        background: #6c5ce7;
+        color: #fff;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        20% {
+          transform: translateX(-4px);
+        }
+        40% {
+          transform: translateX(4px);
+        }
+        60% {
+          transform: translateX(-4px);
+        }
+        80% {
+          transform: translateX(4px);
+        }
+      }
+      .shaking {
+        animation: shake 0.8s;
+      }
+
+      @media (max-width: 500px) {
+        .wrap {
+          flex-direction: row;
+          flex-wrap: wrap;
+          max-width: 95vw;
+        }
+        .card {
+          width: 45vw;
+          height: 45vw;
+          min-width: 160px;
+          min-height: 160px;
+        }
+        .visual img {
+          width: 60%;
+          height: 60%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <!-- Dice-like random image box -->
+      <div class="col">
+        <div class="card" id="card-dice">
+          <div class="visual" id="visual-dice">
+            <!-- image will fill -->
+            <img id="img-dice" src="images/plus.png" alt="dice" />
+            <div class="cover" id="cover-dice">
+              <div class="label"></div>
+            </div>
+          </div>
+          <div class="controls">
+            <button class="btn" id="btn-dice">Acak Simbol</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gallery-like random image box -->
+      <div class="col">
+        <div class="card" id="card-gallery">
+          <div class="visual" id="visual-gallery">
+            <img id="img-gallery" src="images/1.png" alt="gallery" />
+            <div class="cover" id="cover-gallery">
+              <div class="label"></div>
+            </div>
+          </div>
+          <div class="controls">
+            <button class="btn" id="btn-gallery">Acak Gambar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Config: file names (you said you'll provide the images)
+      const diceImages = ["images/plus.png", "images/min.png"];
+
+      const galleryImages = Array.from(
+        { length: 9 },
+        (_, i) => `images/${i + 1}.png`
+      );
+
+      // Helpers
+      function randFrom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      // Elements
+      const imgDice = document.getElementById("img-dice");
+      const coverDice = document.getElementById("cover-dice");
+      const visualDice = document.getElementById("visual-dice");
+      const btnDice = document.getElementById("btn-dice");
+
+      const imgGallery = document.getElementById("img-gallery");
+      const coverGallery = document.getElementById("cover-gallery");
+      const visualGallery = document.getElementById("visual-gallery");
+      const btnGallery = document.getElementById("btn-gallery");
+
+      // Core interaction: reveal random image with cover sliding up and shake
+      function reveal({ imgEl, coverEl, visualEl, choices }) {
+        // 1) add shaking class
+        visualEl.classList.add("shaking");
+        // small timeout to let shake start before changing image
+        setTimeout(() => {
+          const pick = randFrom(choices);
+          imgEl.src = pick;
+        }, 120);
+
+        // after short time, slide cover up by animating margin-top to -100%
+        // we will set margin-top to -100% to move it above the container
+        // Reset to default first
+        coverEl.style.transition = "margin-top 600ms cubic-bezier(.2,.9,.2,1)";
+        coverEl.style.marginTop = "0px";
+        coverEl.style.backgroundColor = "black";
+
+        // start shake then slide up
+        setTimeout(() => {
+          coverEl.style.marginTop = "-100%";
+        }, 300);
+
+        // remove shaking after 1s
+        setTimeout(() => {
+          visualEl.classList.remove("shaking");
+        }, 1000);
+
+        // bring cover back after a while so it can be used again
+        // We'll bring it back after 2500ms
+        setTimeout(() => {
+          coverEl.style.marginTop = "0px";
+        }, 2500);
+
+        setTimeout(() => {
+          coverEl.style.backgroundColor = "transparent";
+        }, 1000);
+      }
+
+      btnDice.addEventListener("click", () => {
+        reveal({
+          imgEl: imgDice,
+          coverEl: coverDice,
+          visualEl: visualDice,
+          choices: diceImages,
+        });
+      });
+
+      btnGallery.addEventListener("click", () => {
+        reveal({
+          imgEl: imgGallery,
+          coverEl: coverGallery,
+          visualEl: visualGallery,
+          choices: galleryImages,
+        });
+      });
+
+      // Optional: keyboard support (space toggles both in sequence)
+      // Press 'd' for dice, 'g' for gallery
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "d") btnDice.click();
+        if (e.key === "g") btnGallery.click();
+      });
+
+      // Defender: if an image fails to load, show a subtle placeholder
+      function attachFallback(img) {
+        img.addEventListener("error", () => {
+          img.style.filter = "grayscale(60%) blur(1px)";
+          img.alt =
+            "gambar tidak ditemukan (letakkan file pada folder yang sama)";
+        });
+      }
+      attachFallback(imgDice);
+      attachFallback(imgGallery);
+    </script>
+  </body>
+</html>
